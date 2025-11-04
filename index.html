@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTA V Portfolio</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+body {
+  background-color: #000;
+  color: #fff;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ====== ЭКРАН ЗАГРУЗКИ ====== */
+.loader {
+  position: fixed;
+  inset: 0;
+  background: url('https://i.pinimg.com/originals/dd/a8/27/dda8275b34e68763ba8bf6ae74de59b2.png') center/cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 1s ease;
+  z-index: 10;
+}
+.loader img {
+  width: 250px;
+  filter: drop-shadow(0 0 10px #00ff88);
+}
+.loader h1 {
+  font-size: 2.2rem;
+  color: #00ff88;
+  margin-top: 20px;
+  text-shadow: 2px 2px 6px #000;
+}
+.progress-bar {
+  width: 320px;
+  height: 10px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 25px;
+}
+.progress {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #00ff88, #00ccff);
+  animation: load 5s linear forwards;
+}
+@keyframes load {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+/* ====== ИНТРО ====== */
+.intro {
+  display: none;
+  height: 100vh;
+  background: url('https://avatars.mds.yandex.net/i?id=da42c7d09759fffbde3069b45f60f333_l-5294324-images-thumbs&n=13') center/cover no-repeat;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  transition: opacity 1s ease;
+}
+.intro button {
+  padding: 16px 35px;
+  background: linear-gradient(90deg, #00ff88, #00ccff);
+  border: none;
+  color: #000;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 10px #00ff88;
+  transition: all 0.3s ease;
+}
+.intro button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px #00ff88;
+}
+
+/* ====== ПЕРСОНАЖИ ====== */
+.characters {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 100px;
+  height: 100vh;
+  background: linear-gradient(180deg, #111 0%, #000 100%);
+  perspective: 800px;
+  overflow: hidden;
+  position: relative;
+}
+.character {
+  position: relative;
+  cursor: pointer;
+  transition: transform 1s ease;
+  opacity: 0;
+  transform: translateY(150px) scale(0.8);
+}
+.character.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.character:hover {
+  transform: scale(1.05) translateY(-20px);
+}
+.character img {
+  height: 420px;
+  border-radius: 15px;
+  box-shadow: 0 0 25px #00ff88;
+  transition: all 0.4s ease;
+}
+
+/* ====== ИНФОРМАЦИЯ ====== */
+.info-box {
+  display: none;
+  position: absolute;
+  bottom: 60px;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  padding: 25px 35px;
+  border-radius: 12px;
+  width: 80%;
+  text-align: center;
+  box-shadow: 0 0 25px #00ff88;
+  animation: fadeIn 1s ease forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.info-box h2 {
+  color: #00ff88;
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+.info-box p {
+  font-size: 1rem;
+  color: #ccc;
+  margin-top: 8px;
+  min-height: 25px;
+  transition: opacity 0.5s ease;
+}
+
+/* ====== ЭФФЕКТ КАМЕРЫ ====== */
+.camera-move {
+  /* animation: cameraMove 8s ease infinite alternate; */
+  background: url("https://avatars.mds.yandex.net/i?id=d572461082081158594c457cd8e3e4c7_l-5232807-images-thumbs&n=13");
+  background-size: cover;
+}
+@keyframes cameraMove {
+  0% { background-position: center center; }
+  100% { background-position: center top; }
+}
+
+/* ====== МОДАЛЬНОЕ ОКНО (НОВОЕ) ====== */
+#modal {
+  position: fixed;
+  inset: 0;
+  /* Красивый полупрозрачный фон с размытием */
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(5px);
+  
+  display: none; /* Скрыто по умолчанию */
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  
+  opacity: 0; /* Для плавной анимации */
+  transition: opacity 0.3s ease;
+}
+
+/* Класс 'show' будет добавляться через JS */
+#modal.show {
+  display: flex;
+  opacity: 1;
+}
+
+#modal-img {
+  height: 65vh; /* 65% высоты экрана */
+  max-width: 90%;
+  object-fit: contain;
+  border-radius: 15px;
+  box-shadow: 0 0 35px #00ff88;
+}
+
+/* Диалоговое окно в модалке */
+#modal-info {
+  background: rgba(10, 10, 10, 0.9);
+  padding: 20px 30px;
+  border-radius: 12px;
+  width: 70%;
+  max-width: 800px;
+  text-align: center;
+  box-shadow: 0 0 15px #00ff88;
+  border: 1px solid #00ff88;
+  margin-top: 25px;
+}
+#modal-info h2 {
+  color: #00ff88;
+  font-size: 1.6rem;
+  margin-bottom: 15px;
+}
+#modal-info p {
+  font-size: 1rem;
+  color: #eee;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<!-- === ЗАГРУЗКА === -->
+<div class="loader" id="loader">
+  <img src="https://i.pinimg.com/originals/70/18/89/701889e554a9de116efb4a5508a808bf.png" alt="GTA V Logo">
+  <h1>Загрузка GTA V...</h1>
+  <div class="progress-bar"><div class="progress"></div></div>
+  <audio id="loadSound" src="https://cdn.pixabay.com/download/audio/2023/04/06/audio_5b5554ee35.mp3?filename=gta-loading-voice.mp3"></audio>
+</div>
+
+<!-- === ИНТРО === -->
+<div class="intro" id="intro">
+  <button id="teamBtn">Знакомство с командой</button>
+  <audio id="introSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_6ec0c8b2b7.mp3?filename=gta-intro-theme.mp3" loop></audio>
+</div>
+
+<!-- === ПЕРСОНАЖИ === -->
+<div class="characters camera-move" id="characters">
+  <div class="character" id="char1">
+    <img src="https://i.ytimg.com/vi/T6VQj-DcXZc/maxresdefault.jpg" alt="Michael">
+  </div>
+  <div class="character" id="char2">
+    <img src="https://avatars.mds.yandex.net/i?id=615f91bb09b78975629e66ce62d0481a_l-5652108-images-thumbs&n=13" alt="Trevor">
+  </div>
+
+  <!-- <div class="info-box" id="infoBox">
+    <h2 id="infoTitle"></h2>
+    <p id="infoText"></p>
+  </div> -->
+</div>
+
+<div id="modal">
+  <img id="modal-img" src="" alt="Character Full">
+  <div id="modal-info">
+    <h2 id="modal-title"></h2>
+    <p id="modal-text"></p>
+  </div>
+</div>
+
+<!-- === JS === -->
+<script>
+  // === Базовые элементы ===
+  const loader = document.getElementById('loader');
+  const intro = document.getElementById('intro');
+  const characters = document.getElementById('characters');
+  const teamBtn = document.getElementById('teamBtn');
+  const loadSound = document.getElementById('loadSound');
+  const introSound = document.getElementById('introSound');
+  
+  // === Элементы для информации (на hover) ===
+  const infoBox = document.getElementById('infoBox');
+  const infoTitle = document.getElementById('infoTitle');
+  const infoText = document.getElementById('infoText');
+  
+  // === Элементы для модального окна (на click) (НОВЫЕ) ===
+  const modal = document.getElementById('modal');
+  const modalImg = document.getElementById('modal-img');
+  const modalTitle = document.getElementById('modal-title');
+  const modalText = document.getElementById('modal-text');
+  
+  // === Переменные для контроля анимации печати ===
+  let currentTypingInterval = null;
+  let currentNextTextTimeout = null;
+  
+  // === Этап 1: загрузка ===
+  loadSound.play().catch(()=>{});
+  setTimeout(() => {
+    loader.style.opacity = '0';
+    setTimeout(() => {
+      loader.style.display = 'none';
+      intro.style.display = 'flex';
+      introSound.volume = 0.5;
+      introSound.play().catch(()=>{});
+    }, 1000);
+  }, 5000);
+  
+  // === Этап 2: интро ===
+  teamBtn.addEventListener('click', () => {
+    intro.style.opacity = '0';
+    introSound.pause();
+    setTimeout(() => {
+      intro.style.display = 'none';
+      characters.style.display = 'flex';
+      showCharacters();
+    }, 800);
+  });
+  
+  // === Анимация появления персонажей ===
+  function showCharacters() {
+    const chars = document.querySelectorAll('.character');
+    chars.forEach((c, i) => {
+      setTimeout(() => {
+        c.classList.add('show');
+      }, 500 * i);
+    });
+  }
+  
+  // === Информация персонажей (база данных) ===
+  const infoData = {
+    char1: {
+      title: "Майкл Де Санта",
+      texts: [
+        "Бывший грабитель банков, живущий в роскошном доме в Лос-Сантосе.",
+        "Интеллектуален, саркастичен и стратег.",
+        "В команде отвечает за идеи, стиль и продакшн."
+      ]
+    },
+    char2: {
+      title: "Тревор Филлипс",
+      texts: [
+        "Бывший пилот ВВС и безумный предприниматель.",
+        "Импульсивен, но невероятно изобретателен.",
+        "В команде отвечает за драйв, энергию и креатив."
+      ]
+    }
+  };
+  
+  // === ЛОГИКА HOVER (НАВЕДЕНИЕ) ===
+  
+  // 1. Функция остановки печати (чтобы не было смешивания)
+  function stopTyping() {
+    if (currentTypingInterval) clearInterval(currentTypingInterval);
+    if (currentNextTextTimeout) clearTimeout(currentNextTextTimeout);
+    currentTypingInterval = null;
+    currentNextTextTimeout = null;
+    infoText.textContent = ""; // Очищаем текст при уходе
+  }
+  
+  // 2. Функция анимации печати
+  function typeText(texts, index = 0) {
+    stopTyping(); // Сначала останавливаем всё, что было
+    
+    let textIndex = 0;
+    infoText.textContent = ""; 
+    let current = texts[index];
+  
+    currentTypingInterval = setInterval(() => {
+      infoText.textContent = current.slice(0, textIndex++);
+      if (textIndex > current.length) {
+        clearInterval(currentTypingInterval);
+        currentTypingInterval = null; 
+  
+        currentNextTextTimeout = setTimeout(() => {
+          typeText(texts, (index + 1) % texts.length);
+          currentNextTextTimeout = null;
+        }, 4000); 
+      }
+    }, 40);
+  }
+  
+  // 3. Показ информации (вызывается на hover)
+  function showInfo(id) {
+    const data = infoData[id];
+    infoBox.style.display = 'block';
+    infoTitle.textContent = data.title;
+    typeText(data.texts); // Запускаем печать
+  }
+  
+  // 4. Скрытие информации (вызывается, когда мышь ушла)
+  function hideInfo() {
+    infoBox.style.display = 'none';
+    stopTyping(); // Останавливаем печать
+  }
+  
+  // === ЛОГИКА CLICK (МОДАЛЬНОЕ ОКНО) ===
+  
+  // 1. Открытие модального окна
+  function openModal(id, imgSrc) {
+    const data = infoData[id];
+    
+    modalImg.src = imgSrc;
+    modalTitle.textContent = data.title;
+    
+    // В модальном окне просто показываем весь текст,
+    // разделяя строки тегами <br> (без печати)
+    modalText.innerHTML = data.texts.join('<br><br>'); 
+    
+    modal.classList.add('show');
+  }
+  
+  // 2. Закрытие модального окна
+  function closeModal() {
+    modal.classList.remove('show');
+  }
+  
+  // === ОБЩИЕ СЛУШАТЕЛИ (ПЕРЕПИСАНО) ===
+  
+  // Назначаем события для каждого персонажа
+  Object.keys(infoData).forEach(id => {
+    const char = document.getElementById(id);
+    const imgSrc = char.querySelector('img').src; // Запоминаем URL картинки
+  
+    // 1. Наведение
+    char.addEventListener('mouseenter', () => showInfo(id));
+    
+    // 2. Уход мыши
+    char.addEventListener('mouseleave', hideInfo);
+    
+    // 3. Клик
+    char.addEventListener('click', () => openModal(id, imgSrc));
+  });
+  
+  // Глобальные слушатели для закрытия модального окна
+  
+  // 1. Клик по фону (вне диалога)
+  modal.addEventListener('click', (e) => {
+    // Закрываем, только если клик был по самому фону (#modal),
+    // а не по его дочерним элементам (картинке или инфо-блоку)
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+  
+  // 2. Нажатие ESC
+  window.addEventListener('keydown', (e) => {
+    // Проверяем, что нажата Escape И модальное окно сейчас открыто
+    if (e.key === 'Escape' && modal.classList.contains('show')) {
+      closeModal();
+    }
+  });
+  
+  </script>
+
+</body>
+</html>
